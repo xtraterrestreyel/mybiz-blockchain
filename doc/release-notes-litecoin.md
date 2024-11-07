@@ -1,6 +1,6 @@
-Litecoin Core version 0.21.3 is now available from:
+Litecoin Core version 0.21.4 is now available from:
 
- <https://download.litecoin.org/litecoin-0.21.3/>.
+ <https://download.litecoin.org/litecoin-0.21.4/>.
 
 This is a new patch version release that includes, new features and important security updates.
 
@@ -14,36 +14,29 @@ Notable changes
 Important Security Updates
 --------------------------
 
-This release contains fixes for [CVE-2023-33297](https://www.cvedetails.com/cve/CVE-2023-33297/), which allows attacker to cause a remote bandwidth and cpu denial of service. This attack has been exploited in the wild. 
-- `2170c24`: backported from Bitcoin Core v24.x
+This release contains fixes for the following security vulnerabilities:
 
-New MWEB features
---------------------------
-- `215edcf` - `1049218`: add MWEB light client p2p messages. This implements [LIP006](https://github.com/litecoin-project/lips/blob/c01068d06136fb21bf35fd6dac2977de60057714/LIP-0006.mediawiki). 
-- `4c3d4f2`: adds new NODE_MWEB_LIGHT_CLIENT service flag. Enables BIP157/158 blockfilters by default (opt-out by default). 
+- [CVE-2024-35202](https://www.cvedetails.com/cve/CVE-2024-35202/),
+which allows remote attackers to cause a denial of service (blocktxn message-handling assertion and node exit)
+by including transactions in a blocktxn message that are not committed to in a block's merkle root.
+FillBlock can be called twice for one PartiallyDownloadedBlock instance.
+  - `5d4a2e5`: backported from Bitcoin Core (`a8897f6`)
 
-Build changes
---------------------------
-- `bf355d2`: rename the PID file to litecoind.pid
-- `5ac7814`: improve build instructions for unix systems
-- `24a0299`: fix building with Boost 1.77+
-- `a376e2e` - `0698e23`: build changes for macOS. Primarily updates macOS build SDK to Xcode 12.1, increasing minimum macOS version to 10.15.6. These changes fix an issue where Litecoin-Qt UI may not appear as expected on macOS 14+.
-- `41b4c16`: fixes builds on Alpine Linux/musl.
-- `3b590e9`: hardened runtime build for signed macOS builds
+- [Hindered block propagation due to mutated blocks](https://bitcoincore.org/en/2024/10/08/disclose-mutated-blocks-hindering-propagation/),
+where a peer could send mutated blocks which could clear the download state of other peers that also announced block, hindering block propagation.
+  - `dab3bb7`: backported from Bitcoin Core (`dbfc748`)
+
+- [Infinite loop bug in miniupnp dependency](https://bitcoincore.org/en/2024/07/31/disclose-upnp-oom/),
+which could be exploited by an attacker on the local network to trigger an OOM.
+  - `16ba8b8`: backported from Bitcoin Core (`fa2a5b8`)
+
+Bug fixes
+---------
+- `0d04e75`: default -peerblockfilters and -blockfilterindex to off when pruning is enabled
 
 Test related fixes
---------------------------
-- `53dbe58`: fix tests, disabling unused test and missing expected values
-- `8e16ef3`: fixes macOS test, issue #942.
-- `260de84`: run secp256k1-zkp tests. fixes bench test and secp256k1 test.
-- `c2a4fc3`: fixes another secp256k1-zkp test
-- `c2a4fc3`: disabled run_schnorrsig_tests() in secp256k1-zkp.
-- `7e3c1f5`: disable secp256k1-zkp openssl test, fixing `make check` on macOS.
-
-Qt
---------------------------
-- `f1c0ecf`: reverts tempfix where macOS 14+ unexpectedly uses Fusion UI theme
-- `917312b`: Add context menu option for rebroadcasting unconfirmed transactions
+------------------
+- `7d9fea0`: fix functional tests that were broken by changes in 0.21.3
 
 Credits
 =======
@@ -54,8 +47,3 @@ Thanks to everyone who directly contributed to this release:
 - [David Burkett](https://github.com/DavidBurkett/)
 - [Hector Chu](https://github.com/hectorchu)
 - [Loshan](https://github.com/losh11)
-- [addman2](https://github.com/addman2)
-- [Rafael Sadowski](https://github.com/sizeofvoid)
-- [rustyx](https://github.com/rustyx)
-- [NamecoinGithub](https://github.com/NamecoinGithub)
-- [Patrick Lodder](https://github.com/patricklodder)
