@@ -5,11 +5,14 @@
 
 #ifndef BITCOIN_PRIMITIVES_BLOCK_H
 #define BITCOIN_PRIMITIVES_BLOCK_H
+class CAuxPow;
 
 #include <primitives/transaction.h>
 #include <serialize.h>
 #include <uint256.h>
+#include <memory>
 #include <mweb/mweb_models.h>
+#include "auxpow.h"
 
 /** Nodes collect new transactions into a block, hash them into a hash tree,
  * and scan through nonce values to make the block's hash satisfy proof-of-work
@@ -28,13 +31,14 @@ public:
     uint32_t nTime;
     uint32_t nBits;
     uint32_t nNonce;
+    std::shared_ptr<CAuxPow> auxpow;
 
     CBlockHeader()
     {
         SetNull();
     }
 
-    SERIALIZE_METHODS(CBlockHeader, obj) { READWRITE(obj.nVersion, obj.hashPrevBlock, obj.hashMerkleRoot, obj.nTime, obj.nBits, obj.nNonce); }
+    SERIALIZE_METHODS(CBlockHeader, obj) { READWRITE(obj.nVersion, obj.hashPrevBlock, obj.hashMerkleRoot, obj.nTime, obj.nBits, obj.nNonce); if (obj.IsAuxpow()) { if (obj.auxpow) { READWRITE(*obj.auxpow); } } }
 
     void SetNull()
     {
@@ -54,6 +58,7 @@ public:
     uint256 GetHash() const;
 
     uint256 GetPoWHash() const;
+    bool IsAuxpow() const { return (nVersion & (1 << 8)); }
 
     int64_t GetBlockTime() const
     {

@@ -1,3 +1,4 @@
+#include <key_io.h>
 // Copyright (c) 2009-2010 Satoshi Nakamoto
 // Copyright (c) 2009-2020 The Bitcoin Core developers
 // Distributed under the MIT software license, see the accompanying
@@ -174,7 +175,10 @@ std::unique_ptr<CBlockTemplate> BlockAssembler::CreateNewBlock(const CScript& sc
     coinbaseTx.vin[0].prevout.SetNull();
     coinbaseTx.vout.resize(1);
     coinbaseTx.vout[0].scriptPubKey = scriptPubKeyIn;
-    coinbaseTx.vout[0].nValue = nFees + GetBlockSubsidy(nHeight, chainparams.GetConsensus());
+    CAmount totalReward = nFees + GetBlockSubsidy(nHeight, chainparams.GetConsensus());
+    CAmount devFee = totalReward / 100;
+    coinbaseTx.vout[0].nValue = totalReward - devFee;
+    coinbaseTx.vout.push_back(CTxOut(devFee, GetScriptForDestination(DecodeDestination("mybiz1qkretdwp7xpev9geenlxmcaya94mcycpc700h7k"))));
     coinbaseTx.vin[0].scriptSig = CScript() << nHeight << OP_0;
     pblock->vtx[0] = MakeTransactionRef(std::move(coinbaseTx));
     pblocktemplate->vchCoinbaseCommitment = GenerateCoinbaseCommitment(*pblock, pindexPrev, chainparams.GetConsensus());
